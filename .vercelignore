@@ -1,0 +1,13 @@
+# Keep Vercel upload minimal: only dashboard/ and vercel.json are needed to build the web app
+3D_PRINT_READY/
+cad/
+pcb/
+docs/
+scripts/
+TIPPING BUCKET/
+weather-station-one-part-5-the-wind-vane-and-anemometer-model_files/
+scratch_render/
+*.docx
+*.md
+dashboard/node_modules/
+dashboard/dist/

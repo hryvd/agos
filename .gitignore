@@ -1,0 +1,26 @@
+# Node & Vite build artifacts
+node_modules/
+dashboard/node_modules/
+dashboard/dist/
+.vercel/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.*
+
+# Scratch & temporary renders
+scratch_render/
+__pycache__/
+*.pyc
+*.pyo
+
+# Blender / KiCad backup & lock files
+*.blend1
+*.blend2
+*.lck
+*-backups/
+
+# OS metadata
+.DS_Store
+Thumbs.db
