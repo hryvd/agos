@@ -48,6 +48,8 @@
 ```text
 EMBEDDED/
 ├── BATANGAN_GRID_MASTER_REFERENCE.md         <-- THIS MAIN REFERENCE
+├── ASSEMBLY_AND_SENSOR_SETUP_GUIDE.md        <-- STEP-BY-STEP 3D PARTS & SENSOR SETUP GUIDE
+├── PERFBOARD_WIRING_GUIDE.md                 <-- VISUAL PERFBOARD ("NO CUSTOM PCB") BUILD GUIDE
 ├── Batangan_Grid_Two-Node_Build_Plan_v2 (1).docx   (Preserved v2 baseline)
 ├── TIPPING BUCKET/                           (Preserved original rain gauge STLs/3MF)
 ├── weather-station-one-part-5-.../           (Preserved Weather Station One Part 5 STLs/PDF)
@@ -108,6 +110,7 @@ EMBEDDED/
 │   └── src/                                  (React + TypeScript + Three.js + Tailwind civic command center)
 │
 ├── docs/images/
+│   ├── perfboard/                            (5 visual 38-pin ESP32 7×9 cm perfboard build diagrams)
 │   ├── batangan_grid_duo_hero.png
 │   ├── whole_setup_gallery.png
 │   ├── whole_setup_collar_closeup.png
@@ -126,7 +129,8 @@ EMBEDDED/
     ├── render_blender_studio.py / render_3d_studio.py
     ├── build_studio_blend_and_gallery.py / run_whole_setup_renders.py
     ├── compile_3d_print_pack.py
-    └── export_web_glb_models.py
+    ├── export_web_glb_models.py
+    └── generate_perfboard_diagrams.py
 ```
 
 </details>
@@ -206,6 +210,9 @@ Two tailored 4-layer PCBs, one shared MCU module (`ESP32-S3-MINI-1-N8`), one pro
 ---
 
 ## 3. Dual-Node PCB Engineering Reference
+
+> [!TIP]
+> **Building Without Custom PCBs (38-Pin ESP32 Perfboard Option):** If you are hand-wiring both nodes on standard **`7 × 9 cm` perfboards** ("boards with just holes") + **38-pin `ESP32-WROOM-32` (`19 × 2` pins)** sockets instead of ordering the 4-layer KiCad boards below, follow the illustrated [`PERFBOARD_WIRING_GUIDE.md`](./PERFBOARD_WIRING_GUIDE.md) (`ADC1`-only analog pins `VP/VN/IO34`, hardware `I²C` `IO21/22`, flash pins `6–11` & strap `IO12` untouched, drops inside [`internal_electronics_tray.stl`](./cad/shared_3d/internal_electronics_tray.stl)).
 
 Both boards share an identical **`98.0 × 68.0 mm`** rounded-rectangle outline (`R = 3.0 mm`, under the economical `100 × 100 mm` fabrication tier), four **`Ø3.2 mm` M3 mounting holes** at `(5, 5)`, `(93, 5)`, `(5, 63)`, `(93, 63)`, a strict **`16.0 × 10.0 mm` 4-layer copper keepout** (`X = 41..57, Y = 0..10 mm`) under the `ESP32-S3-MINI-1-N8` antenna, and an identical left-edge USB-C + solar/battery power block.
 
@@ -312,7 +319,7 @@ Remodeled directly from the original `TIPPING BUCKET` meshes:
 ### 4.3 Remodeled 3D Assemblies, Interactive Blender Studio File & Print Job Matrix
 
 > [!TIP]
-> **Ready-to-Slice Print Pack ([`3D_PRINT_READY/`](./3D_PRINT_READY/)):** Every STL needed to print both complete nodes—including physical duplicate STL files for multi-quantity parts (`2×` electronics trays, `2×` corner plug plates, `2×` TPU lid gaskets, `3×` anemometer cups)—plus 1:1 optical sticker templates is organized by filament profile with exact `L × W × H` dimensions and slicer settings in [`PRINT_CHECKLIST.md`](./3D_PRINT_READY/PRINT_CHECKLIST.md) (generated via [`compile_3d_print_pack.py`](./scripts/compile_3d_print_pack.py)).
+> **Ready-to-Slice Print Pack ([`3D_PRINT_READY/`](./3D_PRINT_READY/)) & Step-by-Step Build Manual:** Every STL needed to print both complete nodes—including physical duplicate STL files for multi-quantity parts (`2×` electronics trays, `2×` corner plug plates, `2×` TPU lid gaskets, `3×` anemometer cups)—plus 1:1 optical sticker templates is organized by filament profile with exact `L × W × H` dimensions and slicer settings in [`PRINT_CHECKLIST.md`](./3D_PRINT_READY/PRINT_CHECKLIST.md) (generated via [`compile_3d_print_pack.py`](./scripts/compile_3d_print_pack.py)). Follow [`ASSEMBLY_AND_SENSOR_SETUP_GUIDE.md`](./ASSEMBLY_AND_SENSOR_SETUP_GUIDE.md) for the complete linear 3D printing, bearing, enclosure, and sensor calibration walkthrough.
 
 > **Interactive Blender 4.5 Scene:** Open [`batangan_grid_v3_studio.blend`](./cad/batangan_grid_v3_studio.blend) in Blender 4.5+ to inspect every part in organized collections (`01_Studio_Stage`, `02_Kapatagan_Node`, `03_Bundok_Node`, `04_Cameras`) with 6 pre-aimed Cycles cameras.
 

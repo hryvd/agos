@@ -1,16 +1,5 @@
 @import "tailwindcss";
-
-:root {
-  --bg-canvas: #f4f6f9;
-  --bg-surface: rgba(255, 255, 255, 0.9);
-  --border-subtle: #e2e8f0;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --accent-primary: #0f766e;
-  --accent-bundok: #2563eb;
-  --alert-elevated: #d97706;
-  --alert-critical: #e11d48;
-}
+@import "./styles/liquid-glass.css";
 
 @layer base {
   html,
@@ -18,21 +7,31 @@
   #root {
     height: 100%;
     margin: 0;
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background-color: var(--bg-canvas);
-    color: var(--text-primary);
+    font-family: var(--body);
+    background-color: var(--bg);
+    color: var(--text);
+  }
+
+  .font-display {
+    font-family: var(--display);
   }
 
   .font-mono-num {
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: var(--mono);
     font-variant-numeric: tabular-nums;
+  }
+
+  .micro-label {
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
   }
 }
 
-/* Custom subtle scrollbars */
+/* Obsidian scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
@@ -40,20 +39,20 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(100, 116, 139, 0.28);
+  background: rgba(244, 244, 246, 0.14);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.45);
+  background: rgba(244, 244, 246, 0.28);
 }
 
-/* Clean custom range input */
+/* Obsidian + vermilion range slider */
 input[type="range"].clean-range {
   -webkit-appearance: none;
   appearance: none;
-  background: #e2e8f0;
-  height: 4px;
+  background: rgba(244, 244, 246, 0.16);
+  height: 3px;
   border-radius: 9999px;
   outline: none;
 }
@@ -61,11 +60,11 @@ input[type="range"].clean-range {
 input[type="range"].clean-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
   border-radius: 9999px;
-  background: #0f766e;
-  border: 2px solid #ffffff;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+  background: #ff4014;
+  border: 2px solid #000000;
+  box-shadow: 0 0 10px rgba(255, 64, 20, 0.55);
   cursor: pointer;
 }

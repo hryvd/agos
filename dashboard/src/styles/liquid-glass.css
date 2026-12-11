@@ -1,0 +1,150 @@
+/* HRYVD Design System — Obsidian Restraint, Optical Glass & Living Particles */
+
+:root {
+  --bg: #000000;
+  --surface: #070709;
+  --text: #f4f4f6;
+  --muted: #8a8a93;
+  --muted-dim: #5c5c64;
+  --accent: #ff4014;
+  --sage: #629e68;
+
+  --display: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  --body: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+  --liquid-backdrop: blur(2px);
+}
+
+/* Zero-border dark optical refraction glass */
+.liquid-lens {
+  background: rgba(0, 0, 0, 0.62);
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background-clip: padding-box;
+  backdrop-filter: var(--liquid-backdrop);
+  -webkit-backdrop-filter: var(--liquid-backdrop);
+  transition:
+    background-color 260ms var(--ease-spring),
+    transform 260ms var(--ease-spring),
+    opacity 260ms var(--ease-reveal);
+}
+
+.liquid-lens--subtle {
+  background: rgba(0, 0, 0, 0.54);
+  border: none;
+  outline: none;
+  box-shadow: none;
+  background-clip: padding-box;
+  backdrop-filter: var(--liquid-backdrop);
+  -webkit-backdrop-filter: var(--liquid-backdrop);
+  transition:
+    background-color 260ms var(--ease-spring),
+    transform 260ms var(--ease-spring),
+    opacity 260ms var(--ease-reveal);
+}
+
+.liquid-lens--interactive {
+  cursor: pointer;
+}
+
+.liquid-lens--interactive:hover {
+  background: rgba(8, 8, 12, 0.72);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .liquid-lens,
+  .liquid-lens--subtle,
+  .liquid-lens--interactive:hover {
+    background: #070709;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* Gather-style 8px corner crosshair ticks (zero continuous border) */
+.frame-cross {
+  position: relative;
+}
+
+.frame-cross::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(to right, rgba(244, 244, 246, 0.34) 8px, transparent 8px) 0 0 / 100% 1px no-repeat,
+    linear-gradient(to bottom, rgba(244, 244, 246, 0.34) 8px, transparent 8px) 0 0 / 1px 100% no-repeat,
+    linear-gradient(to left, rgba(244, 244, 246, 0.34) 8px, transparent 8px) 100% 0 / 100% 1px no-repeat,
+    linear-gradient(to bottom, rgba(244, 244, 246, 0.34) 8px, transparent 8px) 100% 0 / 1px 100% no-repeat,
+    linear-gradient(to right, rgba(244, 244, 246, 0.34) 8px, transparent 8px) 0 100% / 100% 1px no-repeat,
+    linear-gradient(to top, rgba(244, 244, 246, 0.34) 8px, transparent 8px) 0 100% / 1px 100% no-repeat,
+    linear-gradient(to left, rgba(244, 244, 246, 0.34) 8px, transparent 8px) 100% 100% / 100% 1px no-repeat,
+    linear-gradient(to top, rgba(244, 244, 246, 0.34) 8px, transparent 8px) 100% 100% / 1px 100% no-repeat;
+}
+
+/* Fading 1px center-weighted hairline divider */
+.section-divider {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(244, 244, 246, 0.14) 50%,
+    transparent 100%
+  );
+}
+
+/* Metallic chrome wordmark with slow subtle glow modulation */
+.chrome-wordmark {
+  font-family: var(--display);
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #d4d4d8 48%,
+    #71717a 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: chrome-sheen 7s ease-in-out infinite;
+}
+
+@keyframes chrome-sheen {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 6px rgba(244, 244, 246, 0.08));
+  }
+  50% {
+    filter: drop-shadow(0 0 14px rgba(244, 244, 246, 0.24));
+  }
+}
+
+/* Smooth reveal entrance */
+.hero-rise {
+  animation: hero-rise-in 520ms var(--ease-reveal) both;
+}
+
+@keyframes hero-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chrome-wordmark {
+    animation: none;
+  }
+  .hero-rise {
+    animation: none;
+  }
+}

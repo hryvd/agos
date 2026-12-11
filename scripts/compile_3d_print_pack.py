@@ -112,7 +112,7 @@ PRINT_ITEMS: tuple[PrintItemSpec, ...] = (
         layer_height="0.20 mm",
         infill="25%",
         supports="Minimal (buildplate only)",
-        notes="Louvered BMP280/SHT31 radiation hood seamless onto 158x90x60 box",
+        notes="Louvered BMP280 + DHT22 tower, BH1750 shoulder pod & isolated MQ135 wing on 158x90x60 box",
     ),
     PrintItemSpec(
         folder="01_WHITE_PETG_OR_ASA_STRUCTURAL",
@@ -156,7 +156,7 @@ PRINT_ITEMS: tuple[PrintItemSpec, ...] = (
         layer_height="0.16 mm",
         infill="35%",
         supports="None",
-        notes="Matches 608ZZ vane shaft to Gray-code optical disc",
+        notes="Matches M3 vane axle (3x8x4 mm bearings) to Gray-code optical disc",
     ),
     PrintItemSpec(
         folder="01_WHITE_PETG_OR_ASA_STRUCTURAL",
@@ -178,7 +178,7 @@ PRINT_ITEMS: tuple[PrintItemSpec, ...] = (
         layer_height="0.16 mm",
         infill="50%",
         supports="None",
-        notes="608ZZ bearing shaft couplers for vane & anemometer",
+        notes="M3 axle couplers (above 3x8x4 mm bearings) for vane & anemometer rotors",
     ),
     PrintItemSpec(
         folder="01_WHITE_PETG_OR_ASA_STRUCTURAL",
@@ -247,7 +247,7 @@ PRINT_ITEMS: tuple[PrintItemSpec, ...] = (
         layer_height="0.20 mm",
         infill="25%",
         supports="Buildplate only (drain apron)",
-        notes="Seamless base collar + scupper drain under 158x90x60 box",
+        notes="Seamless base collar, left louvered BMP280 bay, dry wire conduit & twin drain spouts",
     ),
     PrintItemSpec(
         folder="01_WHITE_PETG_OR_ASA_STRUCTURAL",
@@ -258,7 +258,7 @@ PRINT_ITEMS: tuple[PrintItemSpec, ...] = (
         layer_height="0.20 mm",
         infill="25%",
         supports="Buildplate only",
-        notes="Rear proximity calibration window + rain-gauge deck sleeve",
+        notes="Rain-gauge sleeve with 76x44 mm front viewing window (glue 78x46x2 mm clear acrylic)",
     ),
     PrintItemSpec(
         folder="01_WHITE_PETG_OR_ASA_STRUCTURAL",
@@ -280,7 +280,7 @@ PRINT_ITEMS: tuple[PrintItemSpec, ...] = (
         layer_height="0.20 mm",
         infill="25%",
         supports="None",
-        notes="Downward-facing JSN-SR04T horn & BMP280/SHT31 vent hood",
+        notes="Ø75 mm river tube top cap with Ø22.4 mm AJ-SR04M / JSN-SR04T transducer bore & cable slot",
     ),
     PrintItemSpec(
         folder="01_WHITE_PETG_OR_ASA_STRUCTURAL",
@@ -407,7 +407,7 @@ PRINT_ITEMS: tuple[PrintItemSpec, ...] = (
         layer_height="0.20 mm",
         infill="30%",
         supports="None",
-        notes="Side solar/battery XT60/gland pass-through plate on box",
+        notes="Kuryente 12V AC isolated side plate (Ø12.2 barrel jack, Ø7.2 10k pot, Ø6.2 outage toggle)",
     ),
     PrintItemSpec(
         folder="04_DARK_OR_ACCENT_PETG_PARTS",
@@ -558,7 +558,7 @@ def write_checklist(parts: Sequence[MeasuredPart], template_names: Sequence[str]
             "02_WHITE_100PCT_INFILL_BALANCE",
             "Folder 02 — 100% Infill Counterweight (1 STL)",
             "Slice separately with **100% rectilinear infill** so the Weather Station One wind "
-            "vane reaches neutral aerodynamic balance on its 608ZZ bearing.",
+            "vane reaches neutral aerodynamic balance on its 3x8x4 mm (693ZZ/MR83ZZ) bearings.",
         ),
         (
             "03_BLACK_TPU_95A_GASKETS",
@@ -592,7 +592,7 @@ def write_checklist(parts: Sequence[MeasuredPart], template_names: Sequence[str]
         "> [!IMPORTANT]",
         "> **Owned Non-Printable Hardware Excluded:** Your 2x owned **`158 × 90 × 60 mm` IP65 ABS/PC "
         "waterproof junction boxes** (along with electronics PCBs, 7x HW-201/TCRT5000 optical modules, "
-        "608ZZ bearings, M3 hardware, and solar panels) are intentionally omitted from this print folder. "
+        "4x 3x8x4 mm (693ZZ/MR83ZZ) miniature bearings, M3 hardware, and solar panels) are intentionally omitted from this print folder. "
         "Zero v2 LED Halo diffusers, reed mounts, or AS5600 brackets are present.",
         "",
         "## Physical Duplicate Parts Summary",

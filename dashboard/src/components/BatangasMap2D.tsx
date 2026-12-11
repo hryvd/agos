@@ -31,13 +31,13 @@ function pointsToSvgPath(pts: Array<{ x: number; z: number }>, close = false): s
 function riskFill(level: RiskLevel): string {
   switch (level) {
     case "critical":
-      return "#E11D48";
+      return "#FF4014";
     case "elevated":
-      return "#D97706";
+      return "#ff8a4c";
     case "watch":
-      return "#0284C7";
+      return "#d4d4d8";
     default:
-      return "#0F766E";
+      return "#629e68";
   }
 }
 
@@ -50,7 +50,6 @@ export const BatangasMap2D: React.FC<BatangasMap2DProps> = ({
   showMeshLinks,
   showWindFlow,
 }) => {
-  // Batangas Bay filled polygon on the SW corner bounded by shoreline + SW map corners
   const bayPolygonPath = useMemo(() => {
     const start = sceneToSvgPercent(SHORELINE_SCENE[0].x, SHORELINE_SCENE[0].z);
     const polyPts = [
@@ -59,9 +58,11 @@ export const BatangasMap2D: React.FC<BatangasMap2DProps> = ({
       { px: 0, py: 100 },
       { px: 0, py: start.py },
     ];
-    return polyPts
-      .map((p, i) => `${i === 0 ? "M" : "L"}${p.px.toFixed(2)},${p.py.toFixed(2)}`)
-      .join(" ") + " Z";
+    return (
+      polyPts
+        .map((p, i) => `${i === 0 ? "M" : "L"}${p.px.toFixed(2)},${p.py.toFixed(2)}`)
+        .join(" ") + " Z"
+    );
   }, []);
 
   const riverPath = useMemo(() => pointsToSvgPath(CALUMPANG_MAIN_SCENE), []);
@@ -73,7 +74,6 @@ export const BatangasMap2D: React.FC<BatangasMap2DProps> = ({
     [sim.activeNodes],
   );
 
-  // Clean grid of wind vectors across Batangas City
   const windVectors = useMemo(() => {
     const items: Array<{ px: number; py: number; dx: number; dy: number }> = [];
     for (let gx = -52; gx <= 52; gx += 18) {
@@ -94,8 +94,8 @@ export const BatangasMap2D: React.FC<BatangasMap2DProps> = ({
   }, [sim]);
 
   return (
-    <div className="w-full h-full bg-[#EEF2F6] flex items-center justify-center p-4 overflow-hidden">
-      <div className="relative w-full h-full max-w-[1040px] max-h-[820px] bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div className="w-full h-full bg-black flex items-center justify-center p-4 overflow-hidden">
+      <div className="relative w-full h-full max-w-[1040px] max-h-[820px] bg-black frame-cross rounded-2xl overflow-hidden">
         <svg
           viewBox="0 0 100 100"
           preserveAspectRatio="xMidYMid meet"
@@ -103,16 +103,18 @@ export const BatangasMap2D: React.FC<BatangasMap2DProps> = ({
         >
           <defs>
             <radialGradient id="uplandSlope" cx="84%" cy="38%" r="48%">
-              <stop offset="0%" stopColor="#DCE5D7" stopOpacity="0.92" />
-              <stop offset="55%" stopColor="#EBF0E8" stopOpacity="0.55" />
-              <stop offset="100%" stopColor="#F8FAFC" stopOpacity="0" />
+              <stop offset="0%" stopColor="#141820" stopOpacity="0.95" />
+              <stop offset="55%" stopColor="#0c0e13" stopOpacity="0.65" />
+              <stop offset="100%" stopColor="#090a0d" stopOpacity="0" />
             </radialGradient>
             <linearGradient id="bayWater" x1="0" y1="1" x2="1" y2="0">
-              <stop offset="0%" stopColor="#B8DCE8" />
-              <stop offset="100%" stopColor="#CFE8F1" />
+              <stop offset="0%" stopColor="#030508" />
+              <stop offset="100%" stopColor="#060a10" />
             </linearGradient>
             <filter id="heatBlur" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation={sim.gridScale === 2 ? "4.0" : sim.gridScale === 12 ? "2.8" : "2.1"} />
+              <feGaussianBlur
+                stdDeviation={sim.gridScale === 2 ? "4.0" : sim.gridScale === 12 ? "2.8" : "2.1"}
+              />
             </filter>
             <marker
               id="windArrow"
@@ -123,53 +125,58 @@ export const BatangasMap2D: React.FC<BatangasMap2DProps> = ({
               markerHeight="3.2"
               orient="auto"
             >
-              <path d="M0,0 L6,3 L0,6 z" fill="#475569" fillOpacity="0.55" />
+              <path d="M0,0 L6,3 L0,6 z" fill="#d4d4d8" fillOpacity="0.55" />
             </marker>
           </defs>
 
-          {/* Land mass base */}
-          <rect x="0" y="0" width="100" height="100" fill="#F8FAFC" />
+          {/* Obsidian Landmass Base */}
+          <rect x="0" y="0" width="100" height="100" fill="#090a0d" />
           <rect x="0" y="0" width="100" height="100" fill="url(#uplandSlope)" />
 
-          {/* Clean architectural topo grid lines */}
+          {/* Architectural Topo Grid */}
           {[20, 40, 60, 80].map((v) => (
-            <g key={v} stroke="#E2E8F0" strokeWidth="0.14">
+            <g key={v} stroke="rgba(244,244,246,0.06)" strokeWidth="0.14">
               <line x1={v} y1="0" x2={v} y2="100" />
               <line x1="0" y1={v} x2="100" y2={v} />
             </g>
           ))}
 
-          {/* Batangas Bay */}
-          <path d={bayPolygonPath} fill="url(#bayWater)" stroke="#93C5D8" strokeWidth="0.35" />
+          {/* Batangas Bay Void */}
+          <path
+            d={bayPolygonPath}
+            fill="url(#bayWater)"
+            stroke="rgba(244,244,246,0.14)"
+            strokeWidth="0.32"
+          />
 
-          {/* Tributaries & Calumpang River */}
+          {/* Calumpang River & Tributaries */}
           <path
             d={northTribPath}
             fill="none"
-            stroke="#60A5FA"
-            strokeWidth="0.45"
+            stroke="#8a8a93"
+            strokeWidth="0.42"
             strokeLinecap="round"
-            opacity="0.7"
+            opacity="0.45"
           />
           <path
             d={eastTribPath}
             fill="none"
-            stroke="#60A5FA"
-            strokeWidth="0.45"
+            stroke="#8a8a93"
+            strokeWidth="0.42"
             strokeLinecap="round"
-            opacity="0.7"
+            opacity="0.45"
           />
           <path
             d={riverPath}
             fill="none"
-            stroke="#38BDF8"
-            strokeWidth={0.95 + sim.riverStageOffsetM * 0.25}
+            stroke="#e4e4e7"
+            strokeWidth={0.9 + sim.riverStageOffsetM * 0.25}
             strokeLinecap="round"
             strokeLinejoin="round"
-            opacity="0.88"
+            opacity="0.72"
           />
 
-          {/* AI Deep Learning Attention Heatmap */}
+          {/* AI ST-GNN Vermilion Attention Heatmap */}
           {showHeatmap && (
             <g filter="url(#heatBlur)">
               {sim.barangays.map((b) => {
@@ -193,7 +200,7 @@ export const BatangasMap2D: React.FC<BatangasMap2DProps> = ({
             </g>
           )}
 
-          {/* ESP-NOW / LoRa Mesh Telemetry Arcs */}
+          {/* ESP-NOW / LoRa Sage Mesh Arcs */}
           {showMeshLinks &&
             sim.activeNodes.map((n) => {
               if (!n.spec.uplinkTargetId) return null;
@@ -208,15 +215,15 @@ export const BatangasMap2D: React.FC<BatangasMap2DProps> = ({
                   key={`link-${n.spec.id}`}
                   d={`M${a.px.toFixed(2)},${a.py.toFixed(2)} Q${mx.toFixed(2)},${my.toFixed(2)} ${b.px.toFixed(2)},${b.py.toFixed(2)}`}
                   fill="none"
-                  stroke="#0F766E"
+                  stroke="#629e68"
                   strokeWidth="0.22"
                   strokeDasharray="0.9 0.7"
-                  strokeOpacity="0.45"
+                  strokeOpacity="0.48"
                 />
               );
             })}
 
-          {/* Subtle Wind Flow Vectors */}
+          {/* Silver Wind Flow Vectors */}
           {showWindFlow &&
             windVectors.map((w, idx) => (
               <line
@@ -225,42 +232,43 @@ export const BatangasMap2D: React.FC<BatangasMap2DProps> = ({
                 y1={w.py}
                 x2={w.px + w.dx}
                 y2={w.py + w.dy}
-                stroke="#475569"
-                strokeWidth="0.25"
-                strokeOpacity="0.55"
+                stroke="#d4d4d8"
+                strokeWidth="0.24"
+                strokeOpacity="0.45"
                 markerEnd="url(#windArrow)"
               />
             ))}
 
-          {/* Water body & Landmark Annotations */}
+          {/* Landmark Labels */}
           <text
             x="14"
             y="84"
-            fill="#0369A1"
-            fontSize="2.5"
+            fill="#5c5c64"
+            fontSize="2.4"
             fontWeight="600"
-            letterSpacing="0.35"
-            opacity="0.7"
+            letterSpacing="0.4"
+            opacity="0.85"
           >
             BATANGAS BAY
           </text>
           <text
             x="48"
             y="58"
-            fill="#0284C7"
-            fontSize="1.7"
-            fontWeight="600"
+            fill="#8a8a93"
+            fontSize="1.65"
+            fontWeight="500"
             transform="rotate(-38 48 58)"
-            opacity="0.85"
+            opacity="0.8"
           >
             Calumpang River
           </text>
 
-          {/* Barangay Reference Labels */}
+          {/* Barangay Labels */}
           {BARANGAYS.map((z) => {
             const { px, py } = sceneToSvgPercent(z.x, z.z);
             const att = sim.barangays.find((item) => item.zone.id === z.id);
-            const isHot = att && (att.riskLevel === "critical" || att.riskLevel === "elevated");
+            const isCritical = att?.riskLevel === "critical";
+            const isElevated = att?.riskLevel === "elevated";
             return (
               <g
                 key={z.id}
@@ -271,10 +279,10 @@ export const BatangasMap2D: React.FC<BatangasMap2DProps> = ({
                   x={px}
                   y={py - 1.5}
                   textAnchor="middle"
-                  fontSize="1.65"
-                  fontWeight={isHot ? "700" : "500"}
-                  fill={isHot ? "#9F1239" : "#475569"}
-                  opacity={isHot ? 0.95 : 0.72}
+                  fontSize="1.6"
+                  fontWeight={isCritical || isElevated ? "700" : "500"}
+                  fill={isCritical ? "#FF4014" : isElevated ? "#ff8a4c" : "#8a8a93"}
+                  opacity={isCritical || isElevated ? 0.96 : 0.72}
                 >
                   {z.name.replace("Brgy. ", "")}
                 </text>
@@ -299,15 +307,15 @@ export const BatangasMap2D: React.FC<BatangasMap2DProps> = ({
                     cx={px}
                     cy={py}
                     r={isSelected ? 2.6 : 2.1}
-                    fill={badgeColor}
-                    fillOpacity="0.2"
+                    fill={isSelected ? "#f4f4f6" : badgeColor}
+                    fillOpacity="0.22"
                   />
                 )}
                 {isBundok ? (
                   <polygon
                     points={`${px},${py - 1.15} ${px + 1.15},${py} ${px},${py + 1.15} ${px - 1.15},${py}`}
-                    fill={isSelected ? "#1D4ED8" : "#2563EB"}
-                    stroke="#FFFFFF"
+                    fill={isSelected ? "#ffffff" : "#f4f4f6"}
+                    stroke="#000000"
                     strokeWidth="0.32"
                   />
                 ) : (
@@ -315,20 +323,27 @@ export const BatangasMap2D: React.FC<BatangasMap2DProps> = ({
                     cx={px}
                     cy={py}
                     r="1.05"
-                    fill={isSelected ? "#0F766E" : "#0D9488"}
-                    stroke="#FFFFFF"
+                    fill={isSelected ? "#ffffff" : "#629e68"}
+                    stroke="#000000"
                     strokeWidth="0.32"
                   />
                 )}
-                <circle cx={px + 0.85} cy={py - 0.85} r="0.42" fill={badgeColor} stroke="#fff" strokeWidth="0.15" />
+                <circle
+                  cx={px + 0.85}
+                  cy={py - 0.85}
+                  r="0.44"
+                  fill={badgeColor}
+                  stroke="#000000"
+                  strokeWidth="0.16"
+                />
                 {isSelected && (
                   <text
                     x={px}
                     y={py + 2.6}
                     textAnchor="middle"
-                    fontSize="1.8"
+                    fontSize="1.75"
                     fontWeight="700"
-                    fill="#0F172A"
+                    fill="#f4f4f6"
                   >
                     {n.spec.code}
                   </text>
@@ -338,18 +353,18 @@ export const BatangasMap2D: React.FC<BatangasMap2DProps> = ({
           })}
         </svg>
 
-        {/* Minimal Map Legend */}
-        <div className="absolute bottom-3 right-3 bg-white/90 backdrop-blur-sm border border-slate-200 rounded-xl px-3 py-2 text-[11px] text-slate-600 flex items-center gap-3 shadow-xs">
-          <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rotate-45 bg-blue-600 inline-block rounded-[1px]" />
+        {/* Minimal Optical-Glass Legend */}
+        <div className="liquid-lens--subtle frame-cross absolute bottom-3 right-3 rounded-xl px-3 py-2 text-[10px] font-mono-num uppercase tracking-wider text-[#8a8a93] flex items-center gap-3">
+          <span className="flex items-center gap-1.5 text-[#f4f4f6]">
+            <span className="w-2 h-2 rotate-45 bg-[#f4f4f6] inline-block" />
             Bundok ({sim.totalBundokCount})
           </span>
-          <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-teal-600 inline-block" />
+          <span className="flex items-center gap-1.5 text-[#629e68]">
+            <span className="w-2 h-2 rounded-full bg-[#629e68] inline-block" />
             Kapatagan ({sim.totalKapataganCount})
           </span>
-          <span className="text-slate-300">|</span>
-          <span className="font-mono-num text-slate-500">1:90m Civic Projection</span>
+          <span className="text-[#5c5c64]">//</span>
+          <span className="text-[#8a8a93]">1:90m Civic Projection</span>
         </div>
       </div>
     </div>

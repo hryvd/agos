@@ -21,6 +21,7 @@ interface HotspotItem {
   title: string;
   spec: string;
   anchorName: string;
+  usePivotOrigin?: boolean;
   offset: [number, number, number];
   fallbackPos: THREE.Vector3;
 }
@@ -29,23 +30,25 @@ const BUNDOK_HOTSPOTS: HotspotItem[] = [
   {
     id: "vane",
     title: "4× TCRT5000 Gray-Code Vane",
-    spec: "16-sector optical disc (0.8mm 2-color swap) · Zero reed/magnet",
+    spec: "16-sector optical disc (0.8 mm 2-color swap) · Zero reed/magnet",
     anchorName: "Bundok_VanePivot",
-    offset: [0, 0.045, 0],
-    fallbackPos: new THREE.Vector3(-0.11, 0.21, 0.0),
+    usePivotOrigin: true,
+    offset: [0, 0.095, 0],
+    fallbackPos: new THREE.Vector3(-0.11, 0.25, 0.0),
   },
   {
     id: "anemo",
     title: "1× TCRT5000 Anemometer",
-    spec: "8-stripe IR pulse tach · 608ZZ stainless bearings",
+    spec: "8-stripe IR pulse tach · 3×8×4 mm stainless bearings",
     anchorName: "Bundok_AnemoPivot",
-    offset: [0, 0.045, 0],
-    fallbackPos: new THREE.Vector3(0.09, 0.21, 0.0),
+    usePivotOrigin: true,
+    offset: [0, 0.078, 0],
+    fallbackPos: new THREE.Vector3(0.09, 0.24, 0.0),
   },
   {
     id: "bmp",
     title: "Bosch BMP280 + Baybay Lounge",
-    spec: "Louvered collar bay (I²C 0x76) + isolated DHT22/MQ135",
+    spec: "Louvered collar bay (I²C 0x76) + isolated DHT22 / MQ135",
     anchorName: "B_Collar",
     offset: [0, 0.015, 0],
     fallbackPos: new THREE.Vector3(0.0, 0.095, -0.048),
@@ -53,7 +56,7 @@ const BUNDOK_HOTSPOTS: HotspotItem[] = [
   {
     id: "box",
     title: "158×90×60 IP65 Box + 2mm TPU",
-    spec: "4-layer 98×68 PCB · ESP32-S3 · Halo-free single status LED",
+    spec: "38-Pin ESP32 7×9 cm Perfboard / 4-Layer PCB · Halo-free LED",
     anchorName: "B_JBox",
     offset: [0.04, 0.01, 0.03],
     fallbackPos: new THREE.Vector3(0.08, 0.04, 0.048),
@@ -74,13 +77,14 @@ const KAPATAGAN_HOTSPOTS: HotspotItem[] = [
     title: "2× TCRT5000 Dry Rear Bucket",
     spec: "Matte white rocker ±6° · State (1,0) ↔ (0,1) · Window view",
     anchorName: "Kapatagan_BucketPivot",
-    offset: [0, 0.02, 0],
-    fallbackPos: new THREE.Vector3(0.0, 0.14, 0.04),
+    usePivotOrigin: true,
+    offset: [0, 0.045, 0],
+    fallbackPos: new THREE.Vector3(0.0, 0.16, 0.04),
   },
   {
     id: "ilog",
     title: "Ilog Ultrasonic + BMP280 Cap",
-    spec: "JSN-SR04T in Ø75mm clear tube + local c(T) baro compensation",
+    spec: "AJ-SR04M / JSN-SR04T in Ø75 mm clear tube · Local BMP280 c(T)",
     anchorName: "K_IlogCap",
     offset: [0, 0.02, 0],
     fallbackPos: new THREE.Vector3(-0.136, 0.34, 0.0),
@@ -143,8 +147,11 @@ export const NodeTwinStudio: React.FC<NodeTwinStudioProps> = ({
     const container = containerRef.current;
     if (!container) return;
 
+    const prefersReducedMotion =
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#EDF1F6");
+    scene.background = new THREE.Color("#000000");
 
     const w = container.clientWidth || 900;
     const h = container.clientHeight || 650;
@@ -158,7 +165,7 @@ export const NodeTwinStudio: React.FC<NodeTwinStudioProps> = ({
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    renderer.toneMappingExposure = 1.12;
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
@@ -175,9 +182,9 @@ export const NodeTwinStudio: React.FC<NodeTwinStudioProps> = ({
       controls.update();
     };
 
-    // Bright industrial product studio lighting
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.15));
-    const keyLight = new THREE.DirectionalLight(0xfffdf8, 1.55);
+    // High-contrast obsidian product studio lighting
+    scene.add(new THREE.HemisphereLight(0xd4d4d8, 0x050507, 1.05));
+    const keyLight = new THREE.DirectionalLight(0xf8fafc, 1.85);
     keyLight.position.set(1.5, 2.5, 1.8);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(2048, 2048);
@@ -190,22 +197,88 @@ export const NodeTwinStudio: React.FC<NodeTwinStudioProps> = ({
     keyLight.shadow.camera.bottom = -sd;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xe0f2fe, 0.78);
-    rimLight.position.set(-1.8, 1.4, -1.6);
-    scene.add(rimLight);
+    const coolRim = new THREE.DirectionalLight(0xe2e8f0, 0.85);
+    coolRim.position.set(-1.8, 1.4, -1.6);
+    scene.add(coolRim);
 
-    // Subtle Studio Plinth & floor grid
-    const stageDisc = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.24, 0.25, 0.012, 64),
-      new THREE.MeshStandardMaterial({ color: "#FFFFFF", roughness: 0.55 }),
-    );
+    const vermilionRim = new THREE.DirectionalLight(0xff4014, 0.35);
+    vermilionRim.position.set(1.2, 0.7, -1.9);
+    scene.add(vermilionRim);
+
+    // Dark obsidian anodized studio plinth & minimal calibration rings
+    const stageGeo = new THREE.CylinderGeometry(0.24, 0.25, 0.012, 64);
+    const stageMat = new THREE.MeshStandardMaterial({
+      color: "#09090d",
+      roughness: 0.34,
+      metalness: 0.42,
+    });
+    const stageDisc = new THREE.Mesh(stageGeo, stageMat);
     stageDisc.position.y = -0.006;
     stageDisc.receiveShadow = true;
     scene.add(stageDisc);
 
-    const gridHelper = new THREE.GridHelper(1.2, 24, 0xcbd5e1, 0xe2e8f0);
-    gridHelper.position.y = -0.012;
-    scene.add(gridHelper);
+    const ringGeos: THREE.BufferGeometry[] = [];
+    const ringMat = new THREE.LineBasicMaterial({
+      color: 0x23252d,
+      transparent: true,
+      opacity: 0.85,
+    });
+    for (const rad of [0.28, 0.42, 0.56]) {
+      const pts: THREE.Vector3[] = [];
+      for (let i = 0; i < 96; i++) {
+        const a = (i / 96) * Math.PI * 2;
+        pts.push(new THREE.Vector3(Math.cos(a) * rad, -0.01, Math.sin(a) * rad));
+      }
+      const rGeo = new THREE.BufferGeometry().setFromPoints(pts);
+      ringGeos.push(rGeo);
+      scene.add(new THREE.LineLoop(rGeo, ringMat));
+    }
+
+    // Living obsidian particle field (88% ice-white + 12% #FF4014 sparks)
+    const PARTICLE_COUNT = 700;
+    const pPositions = new Float32Array(PARTICLE_COUNT * 3);
+    const pColors = new Float32Array(PARTICLE_COUNT * 3);
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      const s1 = Math.sin(i * 12.9898 + 1.2) * 43758.5453;
+      const s2 = Math.sin(i * 78.233 + 3.4) * 28471.321;
+      const s3 = Math.sin(i * 45.164 + 7.8) * 19283.117;
+      const r1 = s1 - Math.floor(s1);
+      const r2 = s2 - Math.floor(s2);
+      const r3 = s3 - Math.floor(s3);
+
+      const radius = 0.38 + r1 * 0.88;
+      const theta = r2 * Math.PI * 2;
+      const y = -0.05 + r3 * 0.72;
+
+      pPositions[i * 3] = Math.cos(theta) * radius;
+      pPositions[i * 3 + 1] = y;
+      pPositions[i * 3 + 2] = Math.sin(theta) * radius;
+
+      const isAccent = i % 9 === 0;
+      if (isAccent) {
+        pColors[i * 3] = 1.0;
+        pColors[i * 3 + 1] = 0.25;
+        pColors[i * 3 + 2] = 0.08;
+      } else {
+        const lum = 0.68 + r3 * 0.28;
+        pColors[i * 3] = lum;
+        pColors[i * 3 + 1] = lum;
+        pColors[i * 3 + 2] = lum + 0.03;
+      }
+    }
+    const particlesGeo = new THREE.BufferGeometry();
+    particlesGeo.setAttribute("position", new THREE.BufferAttribute(pPositions, 3));
+    particlesGeo.setAttribute("color", new THREE.BufferAttribute(pColors, 3));
+    const particlesMat = new THREE.PointsMaterial({
+      size: 0.0085,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.55,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const particleCloud = new THREE.Points(particlesGeo, particlesMat);
+    scene.add(particleCloud);
 
     let disposed = false;
     let activeModel: PreparedNodeModel | null = null;
@@ -229,6 +302,10 @@ export const NodeTwinStudio: React.FC<NodeTwinStudioProps> = ({
 
       const targetExp = params.exploded ? 1 : 0;
       explodeSmooth += (targetExp - explodeSmooth) * Math.min(1, dt * 8.5);
+
+      if (!prefersReducedMotion) {
+        particleCloud.rotation.y = elapsed * 0.028;
+      }
 
       if (activeModel) {
         animateNodeModel(activeModel, elapsed, explodeSmooth, {
@@ -256,8 +333,14 @@ export const NodeTwinStudio: React.FC<NodeTwinStudioProps> = ({
           }
           const targetObj = activeModel?.root.getObjectByName(spot.anchorName);
           if (targetObj) {
-            tmpBox.setFromObject(targetObj);
-            tmpBox.getCenter(tmpV);
+            if (spot.usePivotOrigin) {
+              // Anchor to exact spin-axis pivot origin so spinning rotors never orbit the label
+              targetObj.updateWorldMatrix(true, false);
+              targetObj.getWorldPosition(tmpV);
+            } else {
+              tmpBox.setFromObject(targetObj);
+              tmpBox.getCenter(tmpV);
+            }
             tmpV.x += spot.offset[0];
             tmpV.y += spot.offset[1];
             tmpV.z += spot.offset[2];
@@ -299,106 +382,127 @@ export const NodeTwinStudio: React.FC<NodeTwinStudioProps> = ({
       disposed = true;
       cancelAnimationFrame(rafId);
       ro.disconnect();
+      stageGeo.dispose();
+      stageMat.dispose();
+      ringGeos.forEach((g) => g.dispose());
+      ringMat.dispose();
+      particlesGeo.dispose();
+      particlesMat.dispose();
       controls.dispose();
       renderer.dispose();
     };
   }, [kind]);
 
   return (
-    <div className="flex-1 flex flex-col lg:flex-row overflow-hidden bg-[#EDF1F6]">
-      {/* Clean Hardware Control Sidebar */}
-      <aside className="w-full lg:w-[340px] bg-white border-b lg:border-b-0 lg:border-r border-slate-200 p-5 flex flex-col gap-5 shrink-0 overflow-y-auto">
+    <div className="flex-1 flex flex-col lg:flex-row overflow-hidden bg-black">
+      {/* Obsidian Hardware Control Sidebar */}
+      <aside className="w-full lg:w-[344px] bg-black border-b lg:border-b-0 lg:border-r border-white/[0.06] p-5 flex flex-col gap-5 shrink-0 overflow-y-auto hero-rise">
         <div>
-          <span className="text-[11px] font-medium text-teal-700 uppercase tracking-wider">
-            Blender v3.0 Studio Asset
-          </span>
-          <h1 className="text-lg font-semibold text-slate-900 mt-0.5">
+          <div className="flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#FF4014]" />
+            <span className="micro-label text-[10px] text-[#8a8a93]">
+              03 // BLENDER v3.0 STUDIO TWIN
+            </span>
+          </div>
+          <h1 className="font-display text-lg font-semibold text-[#f4f4f6] mt-1.5 tracking-tight">
             Interactive 3D Node Twin
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Built directly on the `158×90×60 mm` IP65 box with BMP280 bays, 7× IR proximity modules, and zero LED Halo.
+          <p className="text-xs text-[#8a8a93] mt-1 leading-relaxed">
+            Built directly on the <span className="font-mono-num text-[#f4f4f6]">158×90×60 mm</span> IP65 box with BMP280 bays, 7× IR proximity modules, and zero LED Halo.
           </p>
         </div>
 
+        <div className="section-divider" />
+
         {/* Model Selector */}
         <div>
-          <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wide mb-1.5">
-            Select Hardware Model
+          <label className="block micro-label text-[10px] text-[#5c5c64] mb-2">
+            Select Hardware Unit
           </label>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => onChangeKind("bundok")}
-              className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                kind === "bundok"
-                  ? "bg-blue-50/80 border-blue-600 text-blue-950"
-                  : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+              className={`liquid-lens--subtle liquid-lens--interactive p-3 rounded-xl text-left ${
+                kind === "bundok" ? "frame-cross text-[#f4f4f6]" : "text-[#8a8a93]"
               }`}
             >
-              <div className="text-xs font-semibold">Bundok Node</div>
-              <div className="text-[10px] opacity-75 mt-0.5">Wind · Baybay · AC</div>
+              <div className="flex items-center justify-between">
+                <span className="font-display text-xs font-semibold text-[#f4f4f6]">
+                  Bundok Node
+                </span>
+                {kind === "bundok" && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#FF4014]" />
+                )}
+              </div>
+              <div className="font-mono-num text-[10px] text-[#8a8a93] mt-1">
+                WIND · BAYBAY · AC
+              </div>
             </button>
             <button
               type="button"
               onClick={() => onChangeKind("kapatagan")}
-              className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                kind === "kapatagan"
-                  ? "bg-teal-50/80 border-teal-700 text-teal-950"
-                  : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+              className={`liquid-lens--subtle liquid-lens--interactive p-3 rounded-xl text-left ${
+                kind === "kapatagan" ? "frame-cross text-[#f4f4f6]" : "text-[#8a8a93]"
               }`}
             >
-              <div className="text-xs font-semibold">Kapatagan Node</div>
-              <div className="text-[10px] opacity-75 mt-0.5">Rain · River · Eye</div>
+              <div className="flex items-center justify-between">
+                <span className="font-display text-xs font-semibold text-[#f4f4f6]">
+                  Kapatagan Node
+                </span>
+                {kind === "kapatagan" && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#FF4014]" />
+                )}
+              </div>
+              <div className="font-mono-num text-[10px] text-[#8a8a93] mt-1">
+                RAIN · RIVER · EYE
+              </div>
             </button>
           </div>
         </div>
 
-        {/* Inspection Modes */}
-        <div className="space-y-2">
-          <label className="block text-[11px] font-medium text-slate-500 uppercase tracking-wide">
+        {/* Assembly Inspection Modes */}
+        <div>
+          <label className="block micro-label text-[10px] text-[#5c5c64] mb-2">
             Assembly Inspection
           </label>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => setExploded((v) => !v)}
-              className={`py-2 px-3 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                exploded
-                  ? "bg-slate-900 text-white border-slate-900"
-                  : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+              className={`liquid-lens--subtle liquid-lens--interactive py-2 px-3 rounded-xl text-xs font-mono-num uppercase tracking-wider flex items-center justify-center gap-1.5 ${
+                exploded ? "frame-cross text-[#f4f4f6]" : "text-[#8a8a93]"
               }`}
             >
-              <Layers className="w-3.5 h-3.5" />
+              <Layers className={`w-3.5 h-3.5 ${exploded ? "text-[#FF4014]" : "text-[#8a8a93]"}`} />
               <span>{exploded ? "Exploded" : "Assembled"}</span>
             </button>
             <button
               type="button"
               onClick={() => setShowHotspots((v) => !v)}
-              className={`py-2 px-3 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                showHotspots
-                  ? "bg-teal-700 text-white border-teal-700"
-                  : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+              className={`liquid-lens--subtle liquid-lens--interactive py-2 px-3 rounded-xl text-xs font-mono-num uppercase tracking-wider flex items-center justify-center gap-1.5 ${
+                showHotspots ? "frame-cross text-[#f4f4f6]" : "text-[#8a8a93]"
               }`}
             >
-              <Eye className="w-3.5 h-3.5" />
+              <Eye className={`w-3.5 h-3.5 ${showHotspots ? "text-[#FF4014]" : "text-[#8a8a93]"}`} />
               <span>Hotspots</span>
             </button>
           </div>
         </div>
 
-        {/* Live Telemetry vs Manual Bench Sliders */}
-        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+        {/* Mechanical Drive Controls */}
+        <div className="liquid-lens--subtle frame-cross p-3.5 rounded-xl space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
-              <Sliders className="w-3.5 h-3.5 text-teal-700" />
+            <span className="micro-label text-[10px] text-[#f4f4f6] flex items-center gap-1.5">
+              <Sliders className="w-3.5 h-3.5 text-[#FF4014]" />
               <span>Mechanical Drive</span>
             </span>
             <button
               type="button"
               onClick={() => setUseBenchSliders((v) => !v)}
-              className="text-[11px] font-medium text-teal-700 hover:text-teal-900 cursor-pointer"
+              className="font-mono-num text-[10px] uppercase tracking-wider text-[#FF4014] hover:text-white cursor-pointer transition-colors"
             >
-              {useBenchSliders ? "Use City Live" : "Bench Sliders"}
+              {useBenchSliders ? "City Live" : "Bench Sliders"}
             </button>
           </div>
 
@@ -449,33 +553,36 @@ export const NodeTwinStudio: React.FC<NodeTwinStudioProps> = ({
               )}
             </div>
           ) : (
-            <p className="text-[11px] text-slate-600 leading-relaxed">
-              Synchronized to live Batangas City node{" "}
-              <strong className="font-mono-num text-slate-900">
+            <p className="text-[11px] text-[#8a8a93] leading-relaxed">
+              Synced to telemetry stream{" "}
+              <strong className="font-mono-num text-[#f4f4f6]">
                 {sampleNode?.spec.code}
               </strong>{" "}
-              ({sampleNode?.spec.barangayName}). Switch to Bench Sliders to stress-test moving assemblies manually.
+              ({sampleNode?.spec.barangayName}). Switch to Bench Sliders to stress-test moving pivots manually.
             </p>
           )}
         </div>
 
-        {/* Component Highlights */}
-        <div className="space-y-1.5 text-[11px] text-slate-600">
-          <div className="font-semibold text-slate-800 flex items-center gap-1.5">
-            <Box className="w-3.5 h-3.5 text-slate-500" />
-            <span>3D Print Ready Integration</span>
+        <div className="section-divider" />
+
+        {/* Print Pack Reference */}
+        <div className="space-y-1.5 text-[11px] text-[#8a8a93]">
+          <div className="micro-label text-[10px] text-[#f4f4f6] flex items-center gap-1.5">
+            <Box className="w-3.5 h-3.5 text-[#8a8a93]" />
+            <span>33 Watertight STLs Ready</span>
           </div>
           <p className="leading-relaxed">
-            Every visible collar, wind bar, dry bucket cartridge, TPU lid gasket, and internal electronics sled is watertight-verified in <span className="font-mono-num text-slate-800">3D_PRINT_READY/</span>.
+            Collars, wind crossbar, dry bucket cartridge, TPU lid gaskets, and sled fit inside{" "}
+            <span className="font-mono-num text-[#f4f4f6]">3D_PRINT_READY/</span>.
           </p>
         </div>
       </aside>
 
-      {/* Main 3D Interactive Studio Canvas */}
-      <main className="relative flex-1 overflow-hidden">
+      {/* Main 3D Interactive Obsidian Studio Canvas */}
+      <main className="relative flex-1 overflow-hidden bg-black">
         <div ref={containerRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
 
-        {/* Hotspot Overlays */}
+        {/* Gather-Style Optical Liquid-Glass Hotspot Callouts */}
         <div
           ref={labelLayerRef}
           className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -483,18 +590,19 @@ export const NodeTwinStudio: React.FC<NodeTwinStudioProps> = ({
           {hotspots.map((spot, idx) => (
             <div
               key={spot.id}
+              data-hotspot-id={spot.id}
               style={{ display: "none" }}
-              className="absolute top-0 left-0 w-max flex-col items-start max-w-[210px] px-2.5 py-1.5 rounded-xl bg-white/92 backdrop-blur-xs border border-slate-200 shadow-xs"
+              className="liquid-lens frame-cross absolute top-0 left-0 w-max flex-col items-start max-w-[228px] px-3 py-2 rounded-xl"
             >
               <div className="flex items-center gap-1.5">
-                <span className="w-4 h-4 rounded-full bg-teal-700 text-white text-[10px] font-semibold flex items-center justify-center shrink-0">
-                  {idx + 1}
+                <span className="font-mono-num text-[10px] font-semibold text-[#FF4014] shrink-0">
+                  0{idx + 1}
                 </span>
-                <span className="text-[11px] font-semibold text-slate-900 leading-tight">
+                <span className="text-[11px] font-display font-semibold text-[#f4f4f6] leading-tight">
                   {spot.title}
                 </span>
               </div>
-              <span className="text-[10px] text-slate-500 mt-0.5 leading-snug">
+              <span className="text-[10px] text-[#8a8a93] mt-0.5 leading-snug">
                 {spot.spec}
               </span>
             </div>
@@ -505,15 +613,15 @@ export const NodeTwinStudio: React.FC<NodeTwinStudioProps> = ({
         <button
           type="button"
           onClick={() => resetCamRef.current?.()}
-          className="absolute top-4 right-4 px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white border border-slate-200 text-xs font-medium text-slate-700 flex items-center gap-1.5 shadow-xs cursor-pointer"
+          className="liquid-lens liquid-lens--interactive frame-cross absolute top-4 right-4 px-3 py-1.5 rounded-xl font-mono-num text-[11px] uppercase tracking-wider text-[#f4f4f6] flex items-center gap-1.5"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
+          <RotateCcw className="w-3.5 h-3.5 text-[#FF4014]" />
           <span>Reset Camera</span>
         </button>
 
         {/* Bottom Studio Hint */}
-        <div className="absolute bottom-4 left-4 px-3 py-1.5 rounded-xl bg-white/90 backdrop-blur-xs border border-slate-200 text-[11px] text-slate-600 shadow-xs">
-          Drag to orbit · Scroll to zoom · Toggle <strong>Exploded</strong> to inspect internal 4-layer PCB &amp; 18650 cell
+        <div className="liquid-lens--subtle absolute bottom-4 left-4 px-3 py-1.5 rounded-xl font-mono-num text-[10px] uppercase tracking-wider text-[#8a8a93]">
+          DRAG ORBIT · SCROLL ZOOM · TOGGLE <span className="text-[#f4f4f6]">EXPLODED</span> TO INSPECT INTERNALS
         </div>
       </main>
     </div>
@@ -530,9 +638,9 @@ const SliderControl: React.FC<{
   onChange: (v: number) => void;
 }> = ({ label, valueText, min, max, step, value, onChange }) => (
   <div>
-    <div className="flex items-center justify-between mb-1">
-      <span className="text-slate-600">{label}</span>
-      <span className="font-mono-num font-semibold text-slate-900">{valueText}</span>
+    <div className="flex items-center justify-between mb-1.5">
+      <span className="text-[#8a8a93]">{label}</span>
+      <span className="font-mono-num font-semibold text-[#f4f4f6]">{valueText}</span>
     </div>
     <input
       type="range"

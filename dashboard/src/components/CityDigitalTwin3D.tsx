@@ -44,25 +44,27 @@ function lerpColor(out: THREE.Color, a: THREE.Color, b: THREE.Color, t: number):
   return out;
 }
 
-const COL_SEABED = new THREE.Color("#88AFC2");
-const COL_COAST = new THREE.Color("#E7EAEF");
-const COL_URBAN = new THREE.Color("#F1F4F8");
-const COL_FOOTHILL = new THREE.Color("#DCE7D8");
-const COL_RIDGE = new THREE.Color("#A8C2A4");
-const COL_PEAK = new THREE.Color("#7E9D80");
-const COL_AMBER = new THREE.Color("#F59E0B");
-const COL_CORAL = new THREE.Color("#E11D48");
+// HRYVD Architectural Obsidian Monochrome Ramp + Singular Vermilion Attention Heat
+const COL_SEABED = new THREE.Color("#030508");
+const COL_COAST = new THREE.Color("#0b0c10");
+const COL_URBAN = new THREE.Color("#13151b");
+const COL_FOOTHILL = new THREE.Color("#1b1f26");
+const COL_RIDGE = new THREE.Color("#262b32");
+const COL_PEAK = new THREE.Color("#343b42");
+const COL_EMBER = new THREE.Color("#6b1806");
+const COL_VERMILION = new THREE.Color("#ff4014");
+const COL_HOT = new THREE.Color("#ff6e30");
 
 function riskHex(status: string): number {
   switch (status) {
     case "critical":
-      return 0xe11d48;
+      return 0xff4014;
     case "elevated":
-      return 0xd97706;
+      return 0xff8a4c;
     case "watch":
-      return 0x0284c7;
+      return 0xd4d4d8;
     default:
-      return 0x0f766e;
+      return 0x629e68;
   }
 }
 
@@ -102,7 +104,6 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
   const onSelectRef = useRef(onSelectNode);
   onSelectRef.current = onSelectNode;
 
-  // Store imperative scene handles for state updates without recreating WebGL context
   const sceneHandlesRef = useRef<{
     terrainGeo: THREE.PlaneGeometry;
     floodMesh: THREE.Mesh;
@@ -128,14 +129,18 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
     pulseObjects: Array<{ dot: THREE.Mesh; curve: THREE.QuadraticBezierCurve3; phase: number }>;
   } | null>(null);
 
-  // Build WebGL scene once
+  // Build obsidian WebGL scene once
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
+    const prefersReducedMotion =
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    const isCompact = window.innerWidth < 768;
+
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#EAEFF5");
-    scene.fog = new THREE.Fog("#EAEFF5", 135, 270);
+    scene.background = new THREE.Color("#000000");
+    scene.fog = new THREE.Fog("#000000", 120, 255);
 
     const w = container.clientWidth || 1000;
     const h = container.clientHeight || 700;
@@ -148,7 +153,7 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.04;
+    renderer.toneMappingExposure = 1.08;
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
@@ -160,11 +165,11 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
     controls.maxPolarAngle = Math.PI * 0.455;
     controls.target.set(-10, 1.2, 4);
 
-    // Clean daylight studio + sun lighting
-    const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0xcbd5e1, 1.15);
+    // High-contrast Lidar directional & obsidian rim lighting
+    const hemiLight = new THREE.HemisphereLight(0x94a3b8, 0x040508, 0.85);
     scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.45);
+    const sunLight = new THREE.DirectionalLight(0xf4f4f6, 1.72);
     sunLight.position.set(58, 92, 46);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(2048, 2048);
@@ -178,9 +183,13 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
     sunLight.shadow.bias = -0.0005;
     scene.add(sunLight);
 
-    const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.52);
+    const fillLight = new THREE.DirectionalLight(0xcbd5e1, 0.45);
     fillLight.position.set(-60, 40, -50);
     scene.add(fillLight);
+
+    const accentRimLight = new THREE.DirectionalLight(0xff4014, 0.25);
+    accentRimLight.position.set(42, 22, -62);
+    scene.add(accentRimLight);
 
     // 1. Batangas City 3D Terrain Mesh
     const terrainGeo = new THREE.PlaneGeometry(
@@ -203,40 +212,39 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
 
     const terrainMat = new THREE.MeshStandardMaterial({
       vertexColors: true,
-      roughness: 0.88,
-      metalness: 0.02,
+      roughness: 0.85,
+      metalness: 0.08,
     });
     const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
     terrainMesh.receiveShadow = true;
     scene.add(terrainMesh);
 
-    // Subtle civic plinth skirt under the 140x140 map block
+    // Subtle obsidian slab skirt under map block
+    const skirtGeo = new THREE.BoxGeometry(PLANE_SIZE + 0.6, 2.4, PLANE_SIZE + 0.6);
     const skirtMat = new THREE.MeshStandardMaterial({
-      color: "#CBD5E1",
-      roughness: 0.8,
+      color: "#06070a",
+      roughness: 0.85,
+      metalness: 0.15,
     });
-    const plinthBase = new THREE.Mesh(
-      new THREE.BoxGeometry(PLANE_SIZE + 0.6, 2.4, PLANE_SIZE + 0.6),
-      skirtMat,
-    );
+    const plinthBase = new THREE.Mesh(skirtGeo, skirtMat);
     plinthBase.position.y = -2.85;
     scene.add(plinthBase);
 
-    // 2. Batangas Bay & Calumpang Water Surface
+    // 2. Deep Glossy Obsidian Water Surface for Batangas Bay
     const bayWaterGeo = new THREE.PlaneGeometry(PLANE_SIZE, PLANE_SIZE, 1, 1);
     bayWaterGeo.rotateX(-Math.PI / 2);
     const bayWaterMat = new THREE.MeshStandardMaterial({
-      color: "#4EAED1",
+      color: "#050a0f",
       transparent: true,
-      opacity: 0.72,
-      roughness: 0.14,
-      metalness: 0.08,
+      opacity: 0.88,
+      roughness: 0.12,
+      metalness: 0.35,
     });
     const bayWaterMesh = new THREE.Mesh(bayWaterGeo, bayWaterMat);
     bayWaterMesh.position.y = 0.02;
     scene.add(bayWaterMesh);
 
-    // 3. Smooth Bilinear Flood Surge Overlay Draped Cleanly Over Dry Terrain
+    // 3. Cool Silver-Ice Flood Surge Overlay Draped Over Dry Land
     const floodGeo = new THREE.PlaneGeometry(
       PLANE_SIZE,
       PLANE_SIZE,
@@ -270,12 +278,12 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
     const floodMesh = new THREE.Mesh(floodGeo, floodMat);
     scene.add(floodMesh);
 
-    // 4. Architectural City Building Massing (Instanced)
+    // 4. High-Contrast Silver-White City Building Massing
     const boxGeo = new THREE.BoxGeometry(1, 1, 1);
     const bldgMat = new THREE.MeshStandardMaterial({
-      color: "#FFFFFF",
-      roughness: 0.72,
-      metalness: 0.04,
+      color: "#d4d8e0",
+      roughness: 0.52,
+      metalness: 0.14,
     });
     const instancedBldgs = new THREE.InstancedMesh(
       boxGeo,
@@ -298,10 +306,13 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
 
     // Calumpang Bridge landmark spanning Poblacion <-> Pallocan West
     const bridgePt = latLonToScene(13.7544, 121.0642);
-    const bridgeMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(4.4, 0.28, 1.3),
-      new THREE.MeshStandardMaterial({ color: "#94A3B8", roughness: 0.55 }),
-    );
+    const bridgeGeo = new THREE.BoxGeometry(4.4, 0.28, 1.3);
+    const bridgeMat = new THREE.MeshStandardMaterial({
+      color: "#2b303a",
+      roughness: 0.45,
+      metalness: 0.28,
+    });
+    const bridgeMesh = new THREE.Mesh(bridgeGeo, bridgeMat);
     bridgeMesh.position.set(bridgePt.x, 0.45, bridgePt.z);
     bridgeMesh.rotation.y = 0.42;
     bridgeMesh.castShadow = true;
@@ -325,8 +336,9 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
 
     const pedestalGeo = new THREE.CylinderGeometry(0.95, 1.15, 0.35, 24);
     const pedestalMat = new THREE.MeshStandardMaterial({
-      color: "#E2E8F0",
-      roughness: 0.45,
+      color: "#121318",
+      roughness: 0.42,
+      metalness: 0.35,
     });
     const ringGeo = new THREE.RingGeometry(1.15, 1.65, 32);
     ringGeo.rotateX(-Math.PI / 2);
@@ -345,17 +357,17 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
       holder.add(ped);
 
       const ringMat = new THREE.MeshBasicMaterial({
-        color: spec.kind === "bundok" ? 0x2563eb : 0x0f766e,
+        color: spec.kind === "bundok" ? 0xd4d4d8 : 0x629e68,
         side: THREE.DoubleSide,
         transparent: true,
-        opacity: 0.85,
+        opacity: 0.9,
       });
       const ringMesh = new THREE.Mesh(ringGeo, ringMat);
       ringMesh.position.y = 0.05;
       holder.add(ringMesh);
 
       const pinMat = new THREE.MeshStandardMaterial({
-        color: spec.kind === "bundok" ? "#2563EB" : "#0F766E",
+        color: spec.kind === "bundok" ? "#e4e4e7" : "#629e68",
         roughness: 0.35,
       });
       const pinMesh = new THREE.Mesh(pinGeo, pinMat);
@@ -385,7 +397,7 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
       });
     }
 
-    // Asynchronously load real Bundok & Kapatagan GLBs and clone into node rigs
+    // Load Bundok & Kapatagan GLBs cleanly
     let disposed = false;
     Promise.all(
       CITY_NODES.map(async (spec) => {
@@ -401,7 +413,7 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
       if (!disposed) setModelsReady(true);
     });
 
-    // 6. Telemetry Mesh Arcs & Wind Flow Lines
+    // 6. Telemetry Mesh Arcs, Wind Flow Lines & Living Obsidian Starfield
     const meshLinksGroup = new THREE.Group();
     scene.add(meshLinksGroup);
 
@@ -411,28 +423,68 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
       const s1 = Math.sin(i * 78.233) * 43758.5453;
       const s2 = Math.sin(i * 19.913) * 19283.11;
       return {
-        x: ((s1 - Math.floor(s1)) - 0.5) * 124,
-        z: ((s2 - Math.floor(s2)) - 0.5) * 124,
-        life: ((i * 0.137) % 1),
+        x: (s1 - Math.floor(s1) - 0.5) * 124,
+        z: (s2 - Math.floor(s2) - 0.5) * 124,
+        life: (i * 0.137) % 1,
       };
     });
     const windGeo = new THREE.BufferGeometry();
     windGeo.setAttribute("position", new THREE.BufferAttribute(windPositions, 3));
     const windMat = new THREE.LineBasicMaterial({
-      color: "#475569",
+      color: "#e4e4e7",
       transparent: true,
       opacity: 0.42,
     });
     const windMesh = new THREE.LineSegments(windGeo, windMat);
     scene.add(windMesh);
 
-    const arcMat = new THREE.LineBasicMaterial({
-      color: "#0F766E",
+    const STAR_COUNT = isCompact ? 650 : 1100;
+    const starPositions = new Float32Array(STAR_COUNT * 3);
+    const starColors = new Float32Array(STAR_COUNT * 3);
+    for (let i = 0; i < STAR_COUNT; i++) {
+      const s1 = Math.sin(i * 31.4159 + 0.7) * 53758.5453;
+      const s2 = Math.sin(i * 91.113 + 2.1) * 18471.321;
+      const s3 = Math.sin(i * 57.771 + 4.3) * 29183.117;
+      const r1 = s1 - Math.floor(s1);
+      const r2 = s2 - Math.floor(s2);
+      const r3 = s3 - Math.floor(s3);
+
+      starPositions[i * 3] = (r1 - 0.5) * 240;
+      starPositions[i * 3 + 1] = 10 + r3 * 68;
+      starPositions[i * 3 + 2] = (r2 - 0.5) * 240;
+
+      if (i % 9 === 0) {
+        starColors[i * 3] = 1.0;
+        starColors[i * 3 + 1] = 0.25;
+        starColors[i * 3 + 2] = 0.08;
+      } else {
+        const lum = 0.55 + r3 * 0.4;
+        starColors[i * 3] = lum;
+        starColors[i * 3 + 1] = lum;
+        starColors[i * 3 + 2] = Math.min(1, lum + 0.04);
+      }
+    }
+    const starsGeo = new THREE.BufferGeometry();
+    starsGeo.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
+    starsGeo.setAttribute("color", new THREE.BufferAttribute(starColors, 3));
+    const starsMat = new THREE.PointsMaterial({
+      size: 0.34,
+      vertexColors: true,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.62,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const starField = new THREE.Points(starsGeo, starsMat);
+    scene.add(starField);
+
+    const arcMat = new THREE.LineBasicMaterial({
+      color: "#629e68",
+      transparent: true,
+      opacity: 0.44,
     });
     const dotGeo = new THREE.SphereGeometry(0.28, 8, 8);
-    const dotMat = new THREE.MeshBasicMaterial({ color: "#0D9488" });
+    const dotMat = new THREE.MeshBasicMaterial({ color: "#f4f4f6" });
 
     const handles = {
       terrainGeo,
@@ -455,13 +507,11 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
     };
     sceneHandlesRef.current = handles;
 
-    // Stop camera fly-to if user drags manually
     const onControlStart = () => {
       handles.flyToGoal = null;
     };
     controls.addEventListener("start", onControlStart);
 
-    // Click picking on nodes
     const raycaster = new THREE.Raycaster();
     const ptrDown = { x: 0, y: 0 };
     const onPointerDown = (e: PointerEvent) => {
@@ -486,7 +536,6 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
     renderer.domElement.addEventListener("pointerdown", onPointerDown);
     renderer.domElement.addEventListener("pointerup", onPointerUp);
 
-    // Animation loop + projected HTML label updater
     const clock = new THREE.Clock();
     const tmpV = new THREE.Vector3();
     let rafId = 0;
@@ -498,7 +547,10 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
       const curSim = simRef.current;
       const flags = flagsRef.current;
 
-      // Camera smooth fly-to when user clicks barangay or node
+      if (!prefersReducedMotion) {
+        starField.rotation.y = elapsed * 0.008;
+      }
+
       if (handles.flyToGoal) {
         camera.position.lerp(handles.flyToGoal.camPos, 0.08);
         controls.target.lerp(handles.flyToGoal.target, 0.1);
@@ -510,7 +562,6 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
         }
       }
 
-      // Animate active GLB models on the city map
       const activeById = new Map(curSim.activeNodes.map((n) => [n.spec.id, n]));
       handles.nodeRigMap.forEach((rig, id) => {
         const t = activeById.get(id);
@@ -524,7 +575,7 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
         const pulse = isSel ? 1.28 + 0.16 * Math.sin(elapsed * 4.5) : 1.0;
         rig.ringMesh.scale.setScalar(pulse);
         (rig.ringMesh.material as THREE.MeshBasicMaterial).color.setHex(
-          isSel ? 0x0f172a : riskHex(t.status),
+          isSel ? 0xffffff : riskHex(t.status),
         );
 
         if (rig.prepared && flags.showModels) {
@@ -537,7 +588,6 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
         }
       });
 
-      // Animate telemetry pulse packets riding ESP-NOW / LoRa arcs
       handles.meshLinksGroup.visible = flags.showMeshLinks;
       if (flags.showMeshLinks) {
         for (const p of handles.pulseObjects) {
@@ -547,7 +597,6 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
         }
       }
 
-      // Animate clean wind streamlines above Batangas City
       handles.windMesh.visible = flags.showWindFlow;
       if (flags.showWindFlow) {
         const wAttr = windGeo.attributes.position as THREE.BufferAttribute;
@@ -577,7 +626,6 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
       controls.update();
       renderer.render(scene, camera);
 
-      // Project crisp HTML badge labels for Top 6 priority barangays
       const labelLayer = labelLayerRef.current;
       if (labelLayer) {
         const width = renderer.domElement.clientWidth;
@@ -630,6 +678,26 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
       controls.removeEventListener("start", onControlStart);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
+      terrainGeo.dispose();
+      terrainMat.dispose();
+      skirtGeo.dispose();
+      skirtMat.dispose();
+      bayWaterGeo.dispose();
+      bayWaterMat.dispose();
+      boxGeo.dispose();
+      bldgMat.dispose();
+      bridgeGeo.dispose();
+      bridgeMat.dispose();
+      pedestalGeo.dispose();
+      pedestalMat.dispose();
+      ringGeo.dispose();
+      pinGeo.dispose();
+      hitboxGeo.dispose();
+      hitboxMat.dispose();
+      windGeo.dispose();
+      windMat.dispose();
+      starsGeo.dispose();
+      starsMat.dispose();
       floodTex.dispose();
       floodGeo.dispose();
       floodMat.dispose();
@@ -641,15 +709,15 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
     };
   }, []);
 
-  // Update vertex colors (topo + AI heatmap), dynamic flood water mesh, and mesh links when sim state changes
+  // Update vertex colors (obsidian topography + #FF4014 attention heatmap), flood surge, & mesh links
   useEffect(() => {
     const handles = sceneHandlesRef.current;
     if (!handles) return;
 
-    // 1. Update terrain heatmap vertex colors
     const tPos = handles.terrainGeo.attributes.position as THREE.BufferAttribute;
     const tCol = handles.terrainGeo.attributes.color as THREE.BufferAttribute;
     const tmpC = new THREE.Color();
+    const heatTmp = new THREE.Color();
 
     for (let i = 0; i < tPos.count; i++) {
       const vx = tPos.getX(i);
@@ -668,26 +736,20 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
         lerpColor(tmpC, COL_RIDGE, COL_PEAK, Math.min(1, (elev - 140) / 160));
       }
 
-      // Subtle architectural contour step shading every 18 m
       if (elev > 0 && Math.floor(elev / 18) % 2 === 1) {
-        tmpC.multiplyScalar(0.97);
+        tmpC.multiplyScalar(0.92);
       }
 
-      // Blend Deep Learning Attention Heatmap cleanly on land
       if (showHeatmap && elev >= 0) {
         const risk = sim.sampleAttentionRisk(vx, vz);
         if (risk > 0.28) {
           const heatT = Math.min(1, (risk - 0.28) / 0.65);
-          const heatColor =
-            heatT < 0.55
-              ? lerpColor(new THREE.Color(), COL_AMBER, COL_CORAL, heatT * 0.45)
-              : lerpColor(
-                  new THREE.Color(),
-                  COL_AMBER,
-                  COL_CORAL,
-                  0.25 + (heatT - 0.55) * 1.65,
-                );
-          lerpColor(tmpC, tmpC, heatColor, 0.18 + heatT * 0.52);
+          if (heatT < 0.55) {
+            lerpColor(heatTmp, COL_EMBER, COL_VERMILION, heatT / 0.55);
+          } else {
+            lerpColor(heatTmp, COL_VERMILION, COL_HOT, (heatT - 0.55) / 0.45);
+          }
+          lerpColor(tmpC, tmpC, heatTmp, 0.28 + heatT * 0.64);
         }
       }
 
@@ -695,7 +757,6 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
     }
     tCol.needsUpdate = true;
 
-    // 2. Keep Batangas Bay & Calumpang channel strictly in ocean/riverbed (y < 0.08 << dry land y >= 0.307)
     handles.bayWaterMesh.position.y =
       0.02 + Math.min(0.055, sim.bayWaterLevelM * 0.035);
     handles.floodMesh.visible = showFlood;
@@ -714,12 +775,12 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
             if (alphaFactor <= 0.01) {
               data[idx + 3] = 0;
             } else {
-              // Crisp shallow sky -> deeper flood cobalt gradient
+              // Cool translucent silver-ice surge sheet
               const deepT = smoothstep(0.35, 1.35, depth);
-              data[idx] = Math.round(14 - deepT * 10);
-              data[idx + 1] = Math.round(165 - deepT * 45);
-              data[idx + 2] = Math.round(233 - deepT * 28);
-              data[idx + 3] = Math.round(alphaFactor * 168);
+              data[idx] = Math.round(216 - deepT * 60);
+              data[idx + 1] = Math.round(236 - deepT * 35);
+              data[idx + 2] = Math.round(248 - deepT * 16);
+              data[idx + 3] = Math.round(alphaFactor * 145);
             }
           }
         }
@@ -728,7 +789,6 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
       }
     }
 
-    // 3. Rebuild ESP-NOW / LoRa parabolic arcs matching active gridScale (2 | 12 | 32)
     while (handles.meshLinksGroup.children.length > 0) {
       const ch = handles.meshLinksGroup.children[0];
       handles.meshLinksGroup.remove(ch);
@@ -766,7 +826,6 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
     });
   }, [sim, showHeatmap, showFlood]);
 
-  // Smooth camera focus when selecting a node or clicking a barangay in the UI
   useEffect(() => {
     const handles = sceneHandlesRef.current;
     if (!handles || !focusTarget) return;
@@ -783,39 +842,34 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
   const topSix = sim.barangays.slice(0, 6);
 
   return (
-    <div className="relative w-full h-full overflow-hidden select-none">
+    <div className="relative w-full h-full overflow-hidden select-none bg-black">
       <div ref={containerRef} className="w-full h-full cursor-grab active:cursor-grabbing" />
 
-      {/* Crisp Projected Barangay Risk Labels */}
+      {/* Optical Liquid-Glass Projected Barangay Micro-Badges */}
       <div
         ref={labelLayerRef}
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
         {topSix.map((b) => {
-          const isHot = b.riskLevel === "critical" || b.riskLevel === "elevated";
+          const isCritical = b.riskLevel === "critical";
+          const isElevated = b.riskLevel === "elevated";
           return (
             <div
               key={b.zone.id}
               style={{ display: "none" }}
-              className={`absolute top-0 left-0 w-max items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium shadow-xs border backdrop-blur-xs whitespace-nowrap ${
-                b.riskLevel === "critical"
-                  ? "bg-white/92 text-rose-700 border-rose-300"
-                  : isHot
-                    ? "bg-white/92 text-amber-800 border-amber-300"
-                    : "bg-white/88 text-slate-700 border-slate-200"
-              }`}
+              className="liquid-lens--subtle absolute top-0 left-0 w-max items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono-num uppercase tracking-wider whitespace-nowrap text-[#f4f4f6]"
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
-                  b.riskLevel === "critical"
-                    ? "bg-rose-600"
-                    : isHot
-                      ? "bg-amber-500"
-                      : "bg-teal-600"
+                  isCritical
+                    ? "bg-[#FF4014] animate-pulse"
+                    : isElevated
+                      ? "bg-[#ff8a4c]"
+                      : "bg-[#629e68]"
                 }`}
               />
               <span>{b.zone.name.replace("Brgy. ", "")}</span>
-              <span className="font-mono-num text-[10px] opacity-80">
+              <span className={isCritical ? "text-[#FF4014] font-semibold" : "text-[#8a8a93]"}>
                 {b.riskScore}
               </span>
             </div>
@@ -825,16 +879,17 @@ export const CityDigitalTwin3D: React.FC<CityDigitalTwin3DProps> = ({
 
       {/* Subtle Loading Pill while GLBs hydrate */}
       {!modelsReady && (
-        <div className="absolute top-20 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-full bg-white/90 border border-slate-200 text-xs text-slate-600 shadow-xs">
-          Loading 3D Bundok &amp; Kapatagan CAD twins...
+        <div className="liquid-lens frame-cross absolute top-20 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full font-mono-num text-[10px] uppercase tracking-wider text-[#f4f4f6]">
+          HYDRATING BUNDOK &amp; KAPATAGAN GLB TWINS...
         </div>
       )}
 
-      {/* Selected Barangay Quick Tag bottom-right of viewport */}
+      {/* Selected Node Tag bottom-right */}
       {selectedNodeId && (
-        <div className="hidden md:flex absolute bottom-16 right-4 px-3 py-1.5 rounded-lg bg-white/90 backdrop-blur-sm border border-slate-200 text-[11px] text-slate-600 shadow-xs items-center gap-2">
-          <span className="font-semibold text-slate-900">{selectedNodeId}</span>
-          <span>·</span>
+        <div className="hidden md:flex liquid-lens--subtle frame-cross absolute bottom-16 right-4 px-3 py-1.5 rounded-lg text-[10px] font-mono-num uppercase tracking-wider text-[#8a8a93] items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#FF4014]" />
+          <span className="font-semibold text-[#f4f4f6]">{selectedNodeId}</span>
+          <span>//</span>
           <span>
             {BARANGAY_BY_ID[
               CITY_NODES.find((n) => n.id === selectedNodeId)?.barangayId ?? ""
